@@ -1,144 +1,123 @@
-# AniSoul ✦
+# AniSoul
 
-**An anime identity capsule for the modern internet generation.**
+**Anime identity capsule for the modern internet.**
 
-AniSoul is a production-ready social identity platform where users build expressive anime-themed profile pages, share Persona Cards on Instagram/Facebook stories, and discover souls through compatibility matching.
+Production-oriented social identity app: expressive anime profile pages, shareable Persona Cards (9:16), themes, and compatibility-style discovery.
 
-> Not a Guns.lol clone — built around identity expression, emotional design, and shareability.
+> Built for identity expression and shareability — not a link-in-bio clone.
 
-## Tech Stack
+## Tech stack
 
-- **Next.js 16** (App Router, Server Components, Server Actions)
-- **TypeScript** · **Tailwind CSS v4** · **Framer Motion**
-- **Supabase** (Auth, PostgreSQL, Storage, Realtime-ready)
-- **Vercel** deployment ready
+| Layer | Choice |
+|-------|--------|
+| App | Next.js 16 (App Router, Server Components, Server Actions) |
+| Language | TypeScript |
+| UI | Tailwind CSS v4 · Framer Motion · Lucide |
+| Backend | Supabase (Auth, PostgreSQL, Storage) |
+| Deploy | Vercel-ready |
 
 ## Features
 
-| Feature | Description |
-|---------|-------------|
-| **Profiles** | Username, avatar, banner, bio, waifu, social links, music, decorations |
-| **Persona Cards** | 9:16 exportable PNG with vibe stats, labels, compatibility |
-| **5 Themes** | Cyberpunk, Gothic, Kawaii, Lofi, Vaporwave + custom colors |
+| Area | Details |
+|------|---------|
+| **Profiles** | Username, avatar, banner, bio, waifu, socials, music, decorations |
+| **Persona Cards** | Exportable 9:16 PNG with vibe stats & labels |
+| **Themes** | Cyberpunk, Gothic, Kawaii, Lofi, Vaporwave + custom colors |
 | **Social** | Follow, like, comments, trending, explore, compatibility % |
-| **Viral Stats** | Touch grass score, depression level, MC energy, weeb intensity |
+| **Stats** | Playful “viral” meters (touch grass, MC energy, weeb intensity, …) |
 
-## Quick Start
+## Quick start
 
-### 1. Clone & install
+### 1. Install
 
 ```bash
-cd anisoul
+git clone https://github.com/duckzangryy/Anisoul.git
+cd Anisoul
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # if present; otherwise create .env.local
 ```
 
-### 2. Supabase setup
+### 2. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com)
-2. Copy **Project URL** and **anon key** to `.env.local`
-3. Run the migration in **SQL Editor**:
+2. Put **Project URL** + **anon key** in `.env.local`
+3. Run SQL migration(s) from `supabase/migrations/` in the SQL Editor
+4. Auth → Providers → enable **Email**
+5. Redirect URL: `http://localhost:3000/auth/callback`
 
-```bash
-# Paste contents of:
-supabase/migrations/001_initial_schema.sql
-```
+#### Storage buckets
 
-4. Enable **Email** auth in Authentication → Providers
-5. Add redirect URL: `http://localhost:3000/auth/callback`
-
-#### Storage buckets (Dashboard → Storage)
-
-| Bucket | Public | Policy |
+| Bucket | Public | Notes |
 |--------|--------|--------|
-| `avatars` | Yes | Authenticated users upload to `{user_id}/*` |
-| `banners` | Yes | Same as avatars |
+| `avatars` | Yes | Uploads under `{user_id}/*` |
+| `banners` | Yes | Same policy pattern |
 
-### 3. Environment variables
+### 3. Environment
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...        # Optional, server-only
-NEXT_PUBLIC_APP_URL=http://localhost:3000  # Must match Supabase Site URL
+SUPABASE_SERVICE_ROLE_KEY=eyJ...              # server-only, optional
+NEXT_PUBLIC_APP_URL=http://localhost:3000     # must match Supabase Site URL
 ```
 
-### 3b. Auth redirect URLs (required)
+Supabase → Authentication → URL Configuration:
 
-In Supabase → Authentication → URL Configuration, add:
+- Site URL = `NEXT_PUBLIC_APP_URL`
+- Redirect URLs include `/auth/callback` (local + production)
 
-- Site URL: same as `NEXT_PUBLIC_APP_URL`
-- Redirect URLs: `http://localhost:3000/auth/callback` (and production URL)
+Full auth notes: [docs/AUTH.md](./docs/AUTH.md)
 
-See **[docs/AUTH.md](./docs/AUTH.md)** for the full auth flow and troubleshooting.
-
-### 4. Run locally
+### 4. Dev server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
-## Deploy to Vercel
-
-1. Push to GitHub
-2. Import project in [vercel.com](https://vercel.com)
-3. Add environment variables from `.env.example`
-4. Set `NEXT_PUBLIC_APP_URL` to your production domain
-5. Add production URL to Supabase Auth redirect URLs
+[http://localhost:3000](http://localhost:3000)
 
 ```bash
-npm run build   # Verify locally first
+npm run build
+npm start
 ```
 
-## Project Structure
+## Deploy (Vercel)
 
-See [supabase/ARCHITECTURE.md](./supabase/ARCHITECTURE.md) for diagrams and scaling notes.
+1. Import the GitHub repo
+2. Set env vars from `.env.example` / production secrets
+3. Set `NEXT_PUBLIC_APP_URL` to the production domain
+4. Add the same URL to Supabase Auth redirect allowlist
+
+## Project map
 
 ```
 src/
-├── app/           # Routes, actions, API
-├── components/    # UI, profile, persona, effects
-├── lib/           # Supabase, services, validations
-├── hooks/         # useReducedMotion
-└── types/         # Database types
+├── app/                 # routes: auth, dashboard, explore, trending, [username]
+├── components/          # profile, persona, theme, landing, media, ui
+└── lib/                 # supabase, auth, validations, services
+supabase/
+├── migrations/
+└── ARCHITECTURE.md
+docs/
+├── AUTH.md
+└── DEPLOYMENT.md
 ```
 
-## API Routes
+Architecture diagrams: [supabase/ARCHITECTURE.md](./supabase/ARCHITECTURE.md)
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/profiles/[username]` | Public profile JSON |
-| GET | `/api/compatibility?target=` | Compatibility score (auth) |
+## Scripts
 
-## Server Actions
+| Command | Action |
+|---------|--------|
+| `npm run dev` | Local development |
+| `npm run build` | Production build |
+| `npm start` | Serve production build |
+| `npm run lint` | ESLint |
 
-- `updateProfile` / `createInitialProfile` — profile CRUD
-- `followProfile` / `likeProfile` / `postComment` — social
+## Author
 
-## Database Schema
-
-Tables: `profiles`, `followers`, `likes`, `comments`, `themes`, `anime_cards`, `notifications`
-
-- Full SQL: `supabase/migrations/001_initial_schema.sql`
-- RLS policies included
-- Triggers for like/follow counts & notifications
-
-## Rate Limiting (Production)
-
-Recommended additions:
-
-1. Vercel Edge Middleware IP limits on `/api/*`
-2. Supabase RLS (already enforced)
-3. Upstash Redis for comment spam prevention
-
-## Accessibility
-
-- `prefers-reduced-motion` disables particles & heavy animations
-- Semantic HTML, focus rings on interactive elements
-- Dark theme by default
+[duckzangryy](https://github.com/duckzangryy)
 
 ## License
 
-MIT — build something beautiful for the anime internet.
+Private / unlicensed unless stated otherwise — ask before commercial reuse.
