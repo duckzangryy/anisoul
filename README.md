@@ -31,7 +31,7 @@ Production-oriented social identity app: expressive anime profile pages, shareab
 ### 1. Install
 
 ```bash
-git clone https://github.com/duckzangryy/Anisoul.git
+git clone https://github.com/duckzangryy/anisoul.git
 cd Anisoul
 npm install
 cp .env.example .env.local   # if present; otherwise create .env.local
